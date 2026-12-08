@@ -1,0 +1,156 @@
+.menu-nav-card { background-color: #f8fafc; border: 1.5px solid #cbd5e1; color: #0f172a; transition: all 0.15s ease; }
+.menu-nav-card:hover { background-color: #fffbeb; border-color: #d97706; transform: translateY(-1px); }
+.menu-nav-card.tab-active { background-color: #fef3c7; border: 2px solid #d97706; }
+html.dark .menu-nav-card { background-color: #1e293b; border-color: #334155; color: #f8fafc; }
+html.dark .menu-nav-card:hover { background-color: #334155; border-color: #fbbf24; }
+html.dark .menu-nav-card.tab-active { background-color: #334155; border: 2px solid #f59e0b; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2.5px solid #d97706; outline-offset: 2px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+
+/* TASK-6 AUDIT: читаемость светлого текста на тёмных панелях (пульт #tabView-sim, paywall, модалки)
+
+/* TASK-6 AUDIT: адаптивность — ссылки скачивания в сайдбаре не должны выходить за его ширину */
+#mainDropdownMenu a[download] { max-width: 100%; overflow-wrap: anywhere; }
+
+/* === TASK-5: Premium UI & Audience Cards === */
+.premium-card {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 8px 32px rgba(15, 23, 42, 0.05);
+    transition: all 0.3s ease;
+}
+html.dark .premium-card {
+    background: rgba(30, 41, 59, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+.premium-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 48px rgba(15, 23, 42, 0.08);
+}
+html.dark .premium-card:hover {
+    box-shadow: 0 12px 48px rgba(0, 0, 0, 0.6);
+}
+.btn-premium {
+    background: linear-gradient(180deg, #fbbf24 0%, #f59e0b 100%);
+    color: #0f172a;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    transition: all 0.2s ease;
+    border: 1px solid #d97706;
+}
+.btn-premium:hover {
+    transform: translateY(-2px);
+    /* TASK-10: усиленное мягкое свечение (glow) главной кнопки «Запустить тренажёр» при наведении */
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.6), 0 0 34px rgba(251, 191, 36, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.btn-premium:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.audience-card {
+    cursor: pointer;
+    overflow: hidden;
+    position: relative;
+}
+.audience-card img {
+    transition: transform 0.5s ease;
+}
+.audience-card:hover img {
+    transform: scale(1.05);
+}
+.audience-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(15, 23, 42, 0.9) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+/* =====================================================================
+   TASK-10: Финальная полировка — микро-анимации, адаптивность (Mobile First)
+   ===================================================================== */
+
+/* Плавные переходы для ВСЕХ кнопок, ссылок скачивания и карточек меню.
+   !important нужен, чтобы перебить Tailwind-класс transition-all (transition-property),
+   который иначе обнулял бы duration, заданный здесь через transition shorthand. */
+button,
+a[href],
+.menu-nav-card,
+.premium-card,
+.audience-card {
+    transition-property: transform, box-shadow, background-color, border-color, color, opacity !important;
+    transition-duration: 0.25s !important;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+/* Промышленные кнопки пульта остаются «мгновенными» (отклик симулятора важнее полировки) */
+.ind-btn { transition-duration: 0.1s !important; }
+
+/* Карточки: гарантированное плавное приподнимание + более глубокая тень при наведении */
+.premium-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.16);
+}
+html.dark .premium-card:hover {
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.7);
+}
+.audience-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 18px 48px rgba(15, 23, 42, 0.22);
+}
+html.dark .audience-card:hover {
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
+}
+
+/* AOS: защита от мерцания/полосы прокрутки до инициализации библиотеки */
+[data-aos] { will-change: opacity, transform; }
+body:not(.aos-ready) [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+}
+/* Если AOS не загрузился (нет сети/CDN заблокирован) — контент обязан остаться видимым */
+body.no-aos [data-aos] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+}
+
+/* Бирюзовые ссылки в шапке/меню на белом фоне */
+
+/* Mobile First (ширина iPhone 390px): сайдбар занимает 80% экрана, но не уже 288px */
+@media (max-width: 639px) {
+    #mainDropdownMenu {
+        width: min(80vw, 340px) !important;
+        max-width: 85vw !important;
+    }
+    /* Телеметрия и пульт симулятора не должны выходить за края экрана */
+    #tabView-sim { overflow-x: hidden; }
+    #tabView-sim .mono,
+    #tabView-sim table { overflow-wrap: anywhere; }
+    /* Модальные окна: компактные отступы, чтобы контент не резался */
+    #homeQuizModal > div,
+    #audienceModal > div { max-width: 100%; }
+}
+/* TASK-13 (часть 3): Прогресс-бары в карточках курсов */
+.course-progress-track { background: #1e293b; border-radius: 999px; height: 6px; overflow: hidden; }
+.course-progress-fill { height: 100%; background: #10b981; transition: width 0.3s; }
+/* TASK-13: Аккордеоны для документации */
+.doc-accordion .accordion-content {
+    display: none;
+    animation: fadeIn 0.3s ease-in-out;
+}
+.doc-accordion.active .accordion-content {
+    display: block;
+}
+.doc-accordion .chevron {
+    transition: transform 0.3s ease;
+}
+.doc-accordion.active .chevron {
+    transform: rotate(180deg);
+}
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
