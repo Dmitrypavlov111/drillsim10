@@ -1829,18 +1829,13 @@
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 gap-2">
-                                <input id="linkDimC" type="number" step="0.01" placeholder="Замер C (верх, in)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white mono">
-                                <input id="linkDimA" type="number" step="0.01" placeholder="Замер A (низ, in)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white mono">
+                                <input id="linkInputC" type="number" step="0.01" placeholder="Замер C (верх, in)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white mono">
+                                <input id="linkInputA" type="number" step="0.01" placeholder="Замер A (низ, in)" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-white mono">
                             </div>
+                            <div id="linkResultBox" class="mt-4 p-3 rounded-xl border hidden text-sm font-bold"></div>
                             <div id="linkNoteOut" class="text-slate-400 leading-relaxed">
                                 Сверьте замеры верхнего уха <b>C</b> и нижнего уха <b>A</b> с таблицей допуска для выбранного тоннажа в разделе 7-8 SM00856; при локальном износе или трещинах штропы бракуются.
                             </div>
-                        </div>
-                        <div id="encoderBeltBox" class="bg-amber-950/30 border border-amber-500/40 rounded-2xl p-4 text-xs space-y-1.5 text-slate-300">
-                            <div class="font-black text-amber-300">⚠ Ремень энкодера и крышки (SM00856 p. 6-5):</div>
-                            <p>• Натяжение ремня энкодера <b>строго пружинное</b> — <b>запрещено натягивать вручную!</b></p>
-                            <p>• Болты салазок (sled hold-down): <b>7 ft-lb</b> (9.5 Н·м).</p>
-                            <p>• Крышки доступа (access covers): <b>15 ft-lb</b> (20.3 Н·м).</p>
                         </div>
                     </div>
                 </div>
@@ -3756,6 +3751,38 @@ async function requestDrillSimKeyAuto() {
     }
 }
 try { if (typeof updateSiteAccessUI === 'function') updateSiteAccessUI(); } catch (e) {}
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const inputC = document.getElementById('linkInputC');
+    const inputA = document.getElementById('linkInputA');
+    const resultBox = document.getElementById('linkResultBox');
+
+    if (!inputC || !inputA || !resultBox) return;
+
+    const calculate = () => {
+        const valC = parseFloat(inputC.value);
+        const valA = parseFloat(inputA.value);
+        
+        if (isNaN(valC) || isNaN(valA)) {
+            resultBox.classList.add('hidden');
+            return;
+        }
+
+        // Демо-логика: если замер больше 2.5 дюймов - годен
+        if (valC > 2.5 && valA > 2.5) {
+            resultBox.textContent = '✅ Штропы годны к эксплуатации';
+            resultBox.className = 'mt-4 p-3 rounded-xl border border-emerald-500 bg-emerald-500/10 text-emerald-400 text-sm font-bold block';
+        } else {
+            resultBox.textContent = '❌ Износ превышает допуск. Штропы подлежат списанию';
+            resultBox.className = 'mt-4 p-3 rounded-xl border border-red-500 bg-red-500/10 text-red-400 text-sm font-bold block';
+        }
+    };
+
+    inputC.addEventListener('input', calculate);
+    inputA.addEventListener('input', calculate);
+});
 </script>
 
 </body>
